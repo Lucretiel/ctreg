@@ -28,20 +28,20 @@ use thiserror::Error;
 use self::render::{CaptureType, HirType, InputType, RegexType};
 
 struct Request {
-    public: Option<Token![pub]>,
+    vis: syn::Visibility,
     type_name: syn::Ident,
     regex: syn::LitStr,
 }
 
 impl Parse for Request {
     fn parse(input: ParseStream) -> syn::Result<Self> {
-        let public = input.parse()?;
+        let vis = input.parse()?;
         let type_name = input.parse()?;
         let _eq: Token![=] = input.parse()?;
         let regex = input.parse()?;
 
         Ok(Self {
-            public,
+            vis,
             type_name,
             regex,
         })
@@ -207,7 +207,7 @@ fn regex_impl_result(input: &Request) -> Result<TokenStream2, syn::Error> {
         )
     })?;
 
-    let public = input.public;
+    let vis = &input.vis;
     let type_name = &input.type_name;
 
     let slots_ident = Ident::new("slots", type_name.span());
@@ -292,7 +292,7 @@ fn regex_impl_result(input: &Request) -> Result<TokenStream2, syn::Error> {
 
     let captures_export = captures_impl.is_some().then(|| {
         quote! {
-            #public use #mod_name::#matches_type_name
+            #vis use #mod_name::#matches_type_name
         }
     });
 
@@ -350,7 +350,7 @@ fn regex_impl_result(input: &Request) -> Result<TokenStream2, syn::Error> {
             #captures_impl
         }
 
-        #public use #mod_name::#type_name;
+        #vis use #mod_name::#type_name;
         #captures_export;
 
     })

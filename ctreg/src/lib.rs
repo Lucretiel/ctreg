@@ -101,12 +101,8 @@ future.
 */
 #[macro_export]
 macro_rules! regex {
-    ($Type:ident = $regex:literal) => {
-        $crate::regex_impl! { $Type = $regex }
-    };
-
-    (pub $Type:ident = $regex:literal) => {
-        $crate::regex_impl! { pub $Type = $regex }
+    ($Vis:vis $Type:ident = $regex:literal) => {
+        $crate::regex_impl! { $Vis $Type = $regex }
     };
 }
 
